@@ -425,6 +425,12 @@ tmux_conf_urlscan_options="--compact --dedupe"
 # Enable OSC 52 clipboard integration and terminal escape passthrough.
 set -s set-clipboard on
 set -g allow-passthrough on
+# Let apps inside tmux (e.g. yazi image preview) detect the outer terminal
+set -ga update-environment TERM
+set -ga update-environment TERM_PROGRAM
+set -ga update-environment KITTY_WINDOW_ID
+set -ga update-environment LC_TERMINAL
+set -ga update-environment LC_TERMINAL_VERSION
 
 # increase history size
 #set -g history-limit 10000

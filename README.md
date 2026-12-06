@@ -16,6 +16,8 @@ python3 macos/ssh-image-paste/install.py
 
 2026-10-01 新增 Oh My Tmux 配置，保留本机主题和快捷键设置。
 
+2026-12-06 tmux 向内部程序传递外层终端的环境变量，修复 yazi 在 tmux 中不显示图片预览。
+
 ## kitty 中文输入
 
 完整安装、配置恢复、快捷键和排查步骤见 [Fcitx5 + 拼音设置](input-method/README.md)。包含本机输入法设置快照，针对 Ubuntu 24.04 / GNOME X11。
@@ -53,7 +55,7 @@ cp claude/statusline-command.sh ~/.claude/statusline-command.sh
 | `kitty/toggle_qa_fullscreen.py` | `~/.config/kitty/toggle_qa_fullscreen.py` | 下拉终端 F11 全屏切换 kitten |
 | `kitty/zoom_preserve_size.py` | `~/.config/kitty/zoom_preserve_size.py` | 字体缩放时保留下拉终端窗口尺寸的 kitten |
 | `tmux/.tmux.conf` | `~/.tmux.conf` | Oh My Tmux 主配置 |
-| `tmux/.tmux.conf.local` | `~/.tmux.conf.local` | 本地主题、鼠标和剪贴板设置 |
+| `tmux/.tmux.conf.local` | `~/.tmux.conf.local` | 本地主题、鼠标、剪贴板和终端环境变量传递设置 |
 
 ## 在新机器上恢复
 
@@ -168,6 +170,8 @@ tmux attach -t work
 ```
 
 前缀键为 `Ctrl+b` 或 `Ctrl+a`，随后按 `d` 分离会话，按 `r` 重新加载配置。尚未启动会话时，`tmux ls` 提示默认 socket 不存在是正常现象。恢复脚本只复制配置，不启动或恢复会话。
+
+`~/.tmux.conf.local` 开启了 `allow-passthrough`，并通过 `update-environment` 传递 `TERM`、`TERM_PROGRAM`、`KITTY_WINDOW_ID`、`LC_TERMINAL` 和 `LC_TERMINAL_VERSION`，让 yazi 等程序识别外层终端并显示图片。修改后需分离并重新 attach，再在新 pane 中启动 yazi；已打开的 shell 不会更新环境变量。
 
 ### 环境差异与已知问题
 
