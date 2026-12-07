@@ -74,13 +74,20 @@ def parse_ssh(command):
     return kept, words[i]
 
 def connection(tty):
-    output = run(['/bin/ps', '-ww', '-t', tty.removeprefix('/dev/'), '-o', 'pid=,stat=,comm=,args=']).stdout.decode()
-    matches = []
+    output = run(['/bin/ps', '-ww', '-t', tty.removeprefix('/dev/'), '-o', 'pid=,ppid=,stat=,comm=,args=']).stdout.decode()
+    procs = []
     for line in output.splitlines():
-        fields = line.strip().split(None, 3)
-        if len(fields) == 4 and Path(fields[2]).name == 'ssh' and '+' in fields[1]:
-            opts, host = parse_ssh(fields[3])
-            matches.append((fields[0], opts, host))
+        fields = line.strip().split(None, 4)
+        if len(fields) == 5 and Path(fields[3]).name == 'ssh' and '+' in fields[2]:
+            procs.append(fields)
+    # ProxyJump / ProxyCommand helpers (e.g. `ssh -W host:22 jump`) are children of the main ssh; skip them.
+    ssh_pids = {f[0] for f in procs}
+    matches = []
+    for pid, ppid, _, _, args in procs:
+        if ppid in ssh_pids:
+            continue
+        opts, host = parse_ssh(args)
+        matches.append((pid, opts, host))
     if len(matches) != 1:
         raise ValueError('当前 iTerm2 pane 没有唯一的前台 SSH 连接。请在直接 ssh 的窗口使用此快捷键。')
     return matches[0]
