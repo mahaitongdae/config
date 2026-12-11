@@ -105,7 +105,7 @@ git clone https://github.com/mahaitongdae/config.git "$HOME/config"
 cd "$HOME/config"
 ```
 
-这是私有仓库，克隆前需配置 GitHub 身份验证（例如 `gh auth login` 后 `gh auth setup-git`），或使用已配置 SSH 密钥的 SSH 地址。不要将访问令牌写入配置文件。
+这是公开仓库，克隆无需身份验证。需要推送修改时，再配置 GitHub 身份验证（例如 `gh auth login` 后 `gh auth setup-git`），或改用已配置 SSH 密钥的 SSH 地址。不要将访问令牌写入配置文件。
 
 另行安装 kitty；本次备份使用 **kitty 0.49.1** 和 **zsh 5.9**。发行版自带的旧版 kitty 可能不支持窗口位置或 quick-access 等选项。安装入口：https://sw.kovidgoyal.net/kitty/binary/
 
