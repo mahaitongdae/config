@@ -1,11 +1,11 @@
 #!/bin/bash
 # Claude Code status line in the style of ~/.config/starship.toml:
 # plain colored text, no backgrounds.
-#   dir on  branch [status] · ctx N% bar · in/out · cache N% · $cost · 5h N% · model effort
+#   session name · dir on  branch [status] · ctx N% bar · in/out · cache N% · $cost · 5h N% · model effort
 input=$(cat)
 
 # Single jq call; fields joined by US (0x1f, non-whitespace so empty fields survive `read`).
-IFS=$'\x1f' read -r cwd model used tin tout cache cost five effort think < <(echo "$input" | jq -r '
+IFS=$'\x1f' read -r cwd model used tin tout cache cost five effort think sname < <(echo "$input" | jq -r '
   def h: if . >= 1000000 then ((. / 100000 | floor) / 10 | tostring) + "M"
          elif . >= 10000 then ((. / 1000 | round | tostring) + "k")
          elif . >= 1000 then ((. / 100 | floor) / 10 | tostring) + "k"
@@ -23,7 +23,8 @@ IFS=$'\x1f' read -r cwd model used tin tout cache cost five effort think < <(ech
       .cost.total_cost_usd,
       (.rate_limits.five_hour | (.used_percentage // .utilization)),
       (.effort.level // .effort),
-      (.thinking.enabled)
+      (.thinking.enabled),
+      (.session_name // "" | gsub("[\n\r\u001f]"; " "))
     ] | map(if . == null then "" else tostring end) | join("\u001f")' 2>/dev/null)
 cwd=${cwd:-$PWD}
 
@@ -45,7 +46,9 @@ else
   path=${cwd/#$HOME/\~}
 fi
 path=$(printf '%s' "$path" | awk -F/ '{ n = NF; if (n > 3) { s = $(n-2) "/" $(n-1) "/" $n; print s } else print }')
-line1="$(c "1;36")$path$R"
+line1=""
+[ -n "$sname" ] && line1+="$(c "1;33")❯ $sname$R$DOT"
+line1+="$(c "1;36")$path$R"
 
 # git branch and status
 if [ -n "$top" ]; then
