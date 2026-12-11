@@ -89,8 +89,8 @@ if [ -n "$model" ]; then
   if [ "$think" = "false" ]; then
     m+=" $(c 90)think off$R"
   elif [ -n "$effort" ]; then
-    case $effort in low) ec=37 ;; medium) ec=36 ;; high) ec=35 ;; *) ec="1;35" ;; esac
-    m+=" $(c "$ec")effort:$effort$R"
+    case $effort in low|medium) ec=90 ;; high) ec=35 ;; *) ec="1;35" ;; esac
+    m+=" $(c "$ec")$effort$R"
   fi
   parts+=("$m")
 fi
