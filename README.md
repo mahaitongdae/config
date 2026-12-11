@@ -41,6 +41,41 @@ cp claude/statusline-command.sh ~/.claude/statusline-command.sh
 
 更新备份时执行 `cp ~/.claude/statusline-command.sh claude/`。
 
+## Claude Code 自动命名 tmux 窗口
+
+`claude/hooks/tmux-name.sh` 是 Claude Code 的 `UserPromptSubmit` hook：在 tmux 中运行 Claude Code 时，用 Haiku 概括当前会话，把 tmux 窗口改名为不超过 20 个字符的标题。依赖 `jq`、`tmux` 和 `claude` 命令。此工具单独安装；下方的恢复脚本不会安装它。
+
+```sh
+mkdir -p ~/.claude/hooks
+cp claude/hooks/tmux-name.sh ~/.claude/hooks/tmux-name.sh
+```
+
+然后在 `~/.claude/settings.json` 中加入，新启动的 Claude Code 会话生效：
+
+```json
+"hooks": {
+  "UserPromptSubmit": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "bash ~/.claude/hooks/tmux-name.sh",
+          "async": true,
+          "timeout": 90
+        }
+      ]
+    }
+  ]
+}
+```
+
+- 每条 prompt 都会触发，但只在会话的第 1、3、10、25 条 prompt 时改名；hook 在后台运行，不阻塞输入。
+- 启动 `claude` 前设置 `TMUX_NAME_MAXLEN` 可修改字符上限，默认 20。
+- 手动改过窗口名（如 `prefix + ,`）后，该窗口不再自动改名。也可执行 `tmux set -w @autoname_off 1` 手动关闭；执行 `tmux set -wu @autoname_off \; set -wu @autoname_last` 重新开启。
+- 每个会话的 prompt 计数保存在 `~/.cache/claude-tmux-name/`，模型返回空标题时记录到其中的 `errors.log`。
+
+更新备份时执行 `cp ~/.claude/hooks/tmux-name.sh claude/hooks/`。
+
 ## 文件对应关系
 
 | 仓库文件 | 恢复位置 | 用途 |
