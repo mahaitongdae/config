@@ -41,6 +41,28 @@ cp claude/statusline-command.sh ~/.claude/statusline-command.sh
 
 更新备份时执行 `cp ~/.claude/statusline-command.sh claude/`。
 
+## Codex CLI 状态栏
+
+[`codex/statusline.py`](codex/statusline.py) 沿用上面 Claude Code 状态栏的配色和字段顺序。需要 Python 3.9+、Git 和支持实验性自定义状态栏的 Codex CLI（已在 0.177.4 验证）。分支图标需要 Nerd Font。
+
+```text
+❯ 训练 · demo on  main [?] · ctx 38% ▓▓▓░░░░░ · in 43k out 3.1k · cache 90% · $1.23 · 5h 24% · gpt-6 high
+```
+
+`cache` 表示整个会话中从缓存读取的输入 token 占比，`5h` 表示 5 小时额度的已用比例。Codex 未提供的数据会自动隐藏。Git 状态缓存 3 秒。
+
+在仓库根目录运行 `bash codex/preview.sh` 可临时预览。要设为默认状态栏，单独执行下列命令（`restore.sh` 不安装此工具）。
+
+```sh
+dest="${CODEX_HOME:-$HOME/.codex}"
+mkdir -p "$dest"
+cp codex/statusline.py "$dest/statusline.py"
+codex features enable tui_extensions_statusline
+codex mcp add starship-footer -- python3 -I -u "$dest/statusline.py"
+```
+
+重启 Codex，输入 `/statusline`，在 **Choose a status line provider** 中选择 **Starship footer**。要恢复内置状态栏，在同一菜单选择 **Default status line**。更新脚本时只需重新复制文件并重启 Codex。
+
 ## 文件对应关系
 
 | 仓库文件 | 恢复位置 | 用途 |
